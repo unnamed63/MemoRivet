@@ -102,6 +102,59 @@ For other MCP clients, configure an equivalent local stdio command. Model choice
 
 Example instruction to a client: "Find the latest note on sensor calibration in project demo using MemoRivet, and report its source."
 
+## Local models: Bionic, LM Studio, Ollama and Unsloth
+
+Choose a local tool-capable model. MemoRivet does not start or load models itself; it provides memory to a compatible host. These are documented setup recipes, not a guarantee of compatibility with every client version or model.
+
+### LM Studio
+
+In LM Studio 0.3.17 or newer, open Program → Install → Edit mcp.json. Add the `memorivet` entry to the existing `mcpServers` object without replacing other servers:
+
+```json
+{
+  "mcpServers": {
+    "memorivet": {
+      "command": "python",
+      "args": ["/absolute/path/to/memorivet.py", "mcp"]
+    }
+  }
+}
+```
+
+Load a local tool-capable model and enable MemoRivet in the chat. [LM Studio documentation](https://lmstudio.ai/docs/app/mcp).
+
+### LM Studio Bionic
+
+In Bionic 1.2.6+, ask the agent to add the MCP server: "Add a local MCP server named memorivet. Transport: stdio; command: `python`; arguments: `/absolute/path/to/memorivet.py` and `mcp`. Do not download any additional software." Review the path and command before confirming installation, then choose a local model. [Bionic docs](https://lmstudio.ai/docs/bionic) · [MCP installation support](https://lmstudio.ai/changelog/bionic-v1.2.6).
+
+### Unsloth Studio
+
+Open Settings → Apps, MCP & Skills → MCP servers → Add MCP. Choose a local command, name it `memorivet`, and enter:
+
+```sh
+python /absolute/path/to/memorivet.py mcp
+```
+
+Alternatively, paste the `mcpServers` JSON from the LM Studio example. Enable MemoRivet in the current chat and choose a loaded local model. [Unsloth MCP documentation](https://github.com/unslothai/unsloth/blob/main/studio/MCP.md).
+
+You can also configure MemoRivet in Codex or Claude Code as shown above, load a model in Studio, and launch the agent through Unsloth:
+
+```sh
+unsloth start codex
+# or
+unsloth start claude
+```
+
+### Ollama
+
+Ollama provides the local model; a compatible agent manages the MCP server. Install OpenCode, add MemoRivet to its configuration (example above), start Ollama and run:
+
+```sh
+ollama launch opencode
+```
+
+Select an installed local tool-capable model. [Official Ollama OpenCode integration](https://docs.ollama.com/integrations/opencode).
+
 ## Privacy and security
 
 - MemoRivet itself performs no outbound network requests. There is no telemetry, account, or remote service.
