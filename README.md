@@ -2,7 +2,7 @@
 
 **Русский** | [English](README.en.md)
 
-[![CI](https://github.com/unnamed63/MemoRivet/actions/workflows/test.yml/badge.svg)](https://github.com/unnamed63/MemoRivet/actions/workflows/test.yml) · [Скачать ZIP](https://github.com/unnamed63/MemoRivet/releases/latest/download/memorivet-source.zip) · [Релизы](https://github.com/unnamed63/MemoRivet/releases)
+[![CI](https://github.com/unnamed63/MemoRivet/actions/workflows/test.yml/badge.svg)](https://github.com/unnamed63/MemoRivet/actions/workflows/test.yml) · [Скачать ZIP](https://github.com/unnamed63/MemoRivet/releases/download/v1.1.0-beta.1/memorivet-preview-source.zip) · [Релизы](https://github.com/unnamed63/MemoRivet/releases)
 
 **Твоя память. Любой ИИ.**
 
@@ -17,11 +17,49 @@ MemoRivet — лёгкое локальное хранилище знаний и
 Скачайте репозиторий командой:
 
 ```sh
-git clone https://github.com/unnamed63/MemoRivet.git
+git clone --branch import-preview https://github.com/unnamed63/MemoRivet.git
 cd MemoRivet
 ```
 
-Или скачайте [ZIP-архив](https://github.com/unnamed63/MemoRivet/releases/latest/download/memorivet-source.zip), распакуйте его и откройте терминал в папке MemoRivet. Дополнительно устанавливать пакеты не требуется.
+Или скачайте [ZIP-архив](https://github.com/unnamed63/MemoRivet/releases/download/v1.1.0-beta.1/memorivet-preview-source.zip), распакуйте его и откройте терминал в папке MemoRivet. Дополнительно устанавливать пакеты не требуется.
+
+## Установка и импорт памяти (предварительная версия 1.1)
+
+Распакуйте [Windows-архив предварительного выпуска](https://github.com/unnamed63/MemoRivet/releases/download/v1.1.0-beta.1/memorivet-setup-windows-x64.zip) в отдельную папку, установите Python 3.12+ и запустите `MemoRivet-Setup.exe`. Это нативная консольная оболочка, написанная на [Blood](https://blood-lang.org/); проверенное SQLite/FTS5 и MCP-ядро по-прежнему работает на Python. Не требуется компилятор Blood, но нужен Python. EXE не подписан.
+
+Команда для других платформ:
+
+```sh
+python installer.py
+```
+
+Мастер предлагает четыре режима:
+
+- **Автоматический (по умолчанию)** — находит локальные каталоги памяти Codex и Claude Code, а также пользовательскую папку `~/MemoRivet-import`. Импортирует все поддерживаемые заметки после показа списка файлов и подтверждения.
+- **Ручной** — выбор отдельных файлов из найденного списка. Можно указать другую папку с экспортированными заметками.
+- **История чатов** — отдельный импорт из указанного пользователем локального экспорта ChatGPT (`conversations.json`) или совместимых текстовых JSONL-сессий Claude Code/Codex. Только видимые текстовые сообщения пользователя и помощника; системные записи, рассуждения, результаты инструментов и вложения не импортируются. Для этого используется отдельная `~/.memorivet/history.sqlite3`, она не подключается к MCP по умолчанию.
+- **Без импорта** — установка программы в `~/.memorivet/app` без изменения памяти.
+
+Установщик не обращается к API, не ищет файлы по всему диску, не копирует конфигурации, учётные данные или токены целиком, не меняет настройки агентов и не удаляет исходные файлы. Поддержка каталогов иных клиентов: экспорт или явно выбранная папка. Облачные данные нужно экспортировать самим. Импорт индексирует Markdown и текущие записи MemoRivet из `notes.json`; полная резервная копия SQLite сохраняет также версии заметок.
+
+Примеры **предварительного просмотра**, ручного выбора и повторного импорта:
+
+```sh
+python installer.py --preview
+python installer.py --source /path/to/notes --mode manual
+python installer.py --source /path/to/conversations.json --history
+python installer.py --source /path/to/notes --no-install --apply
+```
+
+Перед записью нужно подтвердить `IMPORT` (или явно передать `--apply`). Повторный запуск пропускает идентичные записи, а существующая БД получает проверенную резервную копию. Длинные заметки разбиваются на части. Импорт не является побайтовым архивом: ограничение на файл 64 МиБ, неподдерживаемые форматы и подозрительные строки пропускаются. Эвристика секретов не гарантирует обнаружение всех конфиденциальных данных; храните обе базы в защищённом локальном каталоге. При работе с облачными агентами не подключайте конфиденциальную историю.
+
+Для локальной CLI-выборки истории (не через обычный MCP):
+
+```sh
+python memorivet.py --db ~/.memorivet/history.sqlite3 recall "запрос"
+```
+
+Тесты на синтетических данных: `python -m unittest -v test_installer test_memorivet`. Для сборки EXE из исходников — Blood 0.0.28 и его Windows toolchain, каталог `native`, команды `blood check`, `blood lint`, `blood build --release -o ../MemoRivet-Setup.exe`. Blood пока pre-alpha; критичное хранилище не переписывалось на него.
 
 ## Использование
 
@@ -188,4 +226,4 @@ python -m unittest -v test_memorivet
 
 ## Статус проекта
 
-Версия 1.0.0. Минимальная реализация локальной памяти с осознанным сохранением заметок и переносимым хранилищем. MCP stdio проверен на локальном тестовом клиенте. Совместимость зависит от конкретного клиента и модели. Репозиторий содержит только код реализации, тесты и документацию, без базы знаний, журналов, секретов и пользовательских конфигураций.
+Версия 1.1.0-beta.1 (предварительная). Минимальная реализация локальной памяти с осознанным сохранением заметок и переносимым хранилищем. MCP stdio проверен на локальном тестовом клиенте. Совместимость зависит от конкретного клиента и модели. Репозиторий содержит только код реализации, тесты и документацию, без базы знаний, журналов, секретов и пользовательских конфигураций.

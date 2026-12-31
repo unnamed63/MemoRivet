@@ -44,3 +44,8 @@ build/
 *.egg-info/
 .DS_Store
 Thumbs.db
+
+# Native builds and import staging
+*.exe
+blood-cache/
+MemoRivet-import/

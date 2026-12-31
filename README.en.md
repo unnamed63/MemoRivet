@@ -2,7 +2,7 @@
 
 [Русский](README.md) | **English**
 
-[![CI](https://github.com/unnamed63/MemoRivet/actions/workflows/test.yml/badge.svg)](https://github.com/unnamed63/MemoRivet/actions/workflows/test.yml) · [Download ZIP](https://github.com/unnamed63/MemoRivet/releases/latest/download/memorivet-source.zip) · [Releases](https://github.com/unnamed63/MemoRivet/releases)
+[![CI](https://github.com/unnamed63/MemoRivet/actions/workflows/test.yml/badge.svg)](https://github.com/unnamed63/MemoRivet/actions/workflows/test.yml) · [Download ZIP](https://github.com/unnamed63/MemoRivet/releases/download/v1.1.0-beta.1/memorivet-preview-source.zip) · [Releases](https://github.com/unnamed63/MemoRivet/releases)
 
 **Your memory. Any AI.**
 
@@ -17,11 +17,49 @@ Requirements: Python 3.12+ with SQLite FTS5 enabled.
 Clone the repository:
 
 ```sh
-git clone https://github.com/unnamed63/MemoRivet.git
+git clone --branch import-preview https://github.com/unnamed63/MemoRivet.git
 cd MemoRivet
 ```
 
-Alternatively, [download the ZIP archive](https://github.com/unnamed63/MemoRivet/releases/latest/download/memorivet-source.zip), extract it, and open a terminal in the MemoRivet folder. No additional packages are required.
+Alternatively, [download the ZIP archive](https://github.com/unnamed63/MemoRivet/releases/download/v1.1.0-beta.1/memorivet-preview-source.zip), extract it, and open a terminal in the MemoRivet folder. No additional packages are required.
+
+## Setup and memory import (1.1 preview)
+
+Extract the [Windows prerelease archive](https://github.com/unnamed63/MemoRivet/releases/download/v1.1.0-beta.1/memorivet-setup-windows-x64.zip) into a separate directory, install Python 3.12+ and run `MemoRivet-Setup.exe`. This is a native console launcher written in [Blood](https://blood-lang.org/); the tested SQLite/FTS5 and MCP core still uses Python. The Blood compiler is not required at runtime, but Python is. The EXE is unsigned.
+
+On other platforms:
+
+```sh
+python installer.py --lang en
+```
+
+The wizard offers four modes:
+
+- **Automatic (default)**: detects local Codex and Claude Code memory directories and the user-provided `~/MemoRivet-import` directory. Imports all supported notes after showing candidate files and receiving confirmation.
+- **Manual**: select individual files. You can specify another directory of exported notes.
+- **Chat history**: separate import of a user-provided local ChatGPT export (`conversations.json`) or compatible Claude Code/Codex text JSONL sessions. Only visible user and assistant text is indexed; system messages, reasoning, tool results and attachments are excluded. History uses separate `~/.memorivet/history.sqlite3`, not exposed via MCP by default.
+- **No import**: installs program files to `~/.memorivet/app` without changing memory.
+
+Setup performs no API calls, does not scan the whole drive, copy credential/configuration files, modify agent settings or delete source data. For other clients, use an export or an explicitly chosen folder. Cloud data must be exported by the user. Import indexes Markdown and current MemoRivet records from `notes.json`; use a full SQLite backup to preserve note revision chains as well.
+
+Preview, manual selection, separate import and repeatable import:
+
+```sh
+python installer.py --lang en --preview
+python installer.py --lang en --source /path/to/notes --mode manual
+python installer.py --lang en --source /path/to/conversations.json --history
+python installer.py --lang en --source /path/to/notes --no-install --apply
+```
+
+Confirm by entering `IMPORT` or explicitly pass `--apply`. Identical records are deduplicated and an existing database is backed up and checked first. Long notes are split. This is a searchable import, not a byte-for-byte archive: files over 64 MiB, unsupported formats and suspicious strings are skipped. Secret detection is heuristic and cannot guarantee that private data is excluded; keep both databases in a protected local directory. Do not connect sensitive history to a cloud model.
+
+Search history explicitly from the local CLI:
+
+```sh
+python memorivet.py --db ~/.memorivet/history.sqlite3 recall "query"
+```
+
+Synthetic tests: `python -m unittest -v test_installer test_memorivet`. Build the launcher with Blood 0.0.28 and its Windows toolchain from `native`: `blood check`, `blood lint`, `blood build --release -o ../MemoRivet-Setup.exe`. Blood is pre-alpha; the storage engine has not been rewritten in it.
 
 ## Usage
 
@@ -184,4 +222,4 @@ Tests use temporary databases and synthetic fixtures. They cover deduplication, 
 
 ## Status
 
-Initial release (1.0.0). Minimal local project-memory implementation, designed around explicit notes and portable storage. MCP stdio protocol is tested with a local client harness. Compatibility depends on the client and model. This repository contains implementation code only, with no user database, logs, credentials, or client-specific configuration.
+Version 1.1.0-beta.1 (preview). Minimal local project-memory implementation, designed around explicit notes and portable storage. MCP stdio protocol is tested with a local client harness. Compatibility depends on the client and model. This repository contains implementation code only, with no user database, logs, credentials, or client-specific configuration.

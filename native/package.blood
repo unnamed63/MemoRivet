@@ -1,0 +1,1 @@
+Package { name: "memorivet_setup", entry: "memorivet_setup.main" }

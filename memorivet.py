@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DB = Path.home() / ".memorivet" / "memory.sqlite3"
-VERSION = "1.0.0"
+VERSION = "1.1.0-beta.1"
 MAX_TEXT = 6000
 PROTOCOLS = {"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"}
 
