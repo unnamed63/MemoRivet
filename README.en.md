@@ -14,16 +14,27 @@ MemoRivet uses Python's standard library and SQLite FTS5. It requires no cloud a
 
 Requirements: Python 3.12+ with SQLite FTS5 enabled.
 
+Clone the repository:
+
 ```sh
 git clone https://github.com/unnamed63/MemoRivet.git
 cd MemoRivet
-python memorivet.py projects
-python memorivet.py remember demo --title "Sensor calibration" --body "Use the validated range 0–100." --tags "calibration" --source "2027-01-01, example"
-python memorivet.py recall "calibration" --project demo
-python memorivet.py verify
 ```
 
+Alternatively, [download the ZIP archive](https://github.com/unnamed63/MemoRivet/releases/latest/download/memorivet-source.zip), extract it, and open a terminal in the MemoRivet folder. No additional packages are required.
+
+## Usage
+
 By default, the database lives in `~/.memorivet/memory.sqlite3`, outside the source checkout. Override it using `--db /path/to/your.sqlite3` **before** the subcommand. No notes are shipped with this repository. There is no automatic ingestion of chats, files, shell history, or model data.
+
+Example using a separate demo project:
+
+```sh
+python memorivet.py projects
+python memorivet.py remember demo --title "Project setup" --body "Build with Python 3.12." --tags "setup" --source "example"
+python memorivet.py recall "Python" --project demo
+python memorivet.py verify
+```
 
 ### Commands
 
@@ -100,7 +111,7 @@ claude mcp add --transport stdio --scope user memorivet -- python /absolute/path
 
 For other MCP clients, configure an equivalent local stdio command. Model choice is independent of the memory layer: tool-capable local models and cloud models can work through compatible clients. Restart/reload your session after adding the server.
 
-Example instruction to a client: "Find the latest note on sensor calibration in project demo using MemoRivet, and report its source."
+Example instruction to a client: "Find the project setup note in project demo using MemoRivet, and report its source."
 
 ## Local models: Bionic, LM Studio, Ollama and Unsloth
 

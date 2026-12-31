@@ -14,16 +14,27 @@ MemoRivet — лёгкое локальное хранилище знаний и
 
 Требуется Python 3.12+ со встроенной поддержкой SQLite FTS5.
 
+Скачайте репозиторий командой:
+
 ```sh
 git clone https://github.com/unnamed63/MemoRivet.git
 cd MemoRivet
-python memorivet.py projects
-python memorivet.py remember demo --title "Калибровка датчика" --body "Использовать проверенный диапазон 0–100." --tags "калибровка" --source "2027-01-01, пример"
-python memorivet.py recall "калибровка" --project demo
-python memorivet.py verify
 ```
 
+Или скачайте [ZIP-архив](https://github.com/unnamed63/MemoRivet/releases/latest/download/memorivet-source.zip), распакуйте его и откройте терминал в папке MemoRivet. Дополнительно устанавливать пакеты не требуется.
+
+## Использование
+
 По умолчанию база находится в `~/.memorivet/memory.sqlite3`, отдельно от исходного кода. Чтобы выбрать другую базу, укажите `--db /path/to/your.sqlite3` **перед** подкомандой. Репозиторий не содержит готовых записей. MemoRivet не импортирует автоматически чаты, файлы, историю команд или данные моделей.
+
+Пример работы с отдельным демонстрационным проектом:
+
+```sh
+python memorivet.py projects
+python memorivet.py remember demo --title "Настройка проекта" --body "Для сборки используется Python 3.12." --tags "setup" --source "пример"
+python memorivet.py recall "Python" --project demo
+python memorivet.py verify
+```
 
 ### Возможности
 
@@ -104,7 +115,7 @@ claude mcp add --transport stdio --scope user memorivet -- python /absolute/path
 
 Для других MCP-клиентов используйте аналогичную команду stdio. Совместимый клиент может работать с моделями, поддерживающими вызов инструментов, включая Qwen, GLM, DeepSeek и Claude. После подключения сервера перезагрузите или начните новую сессию.
 
-Пример запроса агенту: «Найди последнюю заметку по калибровке датчика из проекта demo через MemoRivet и укажи её источник».
+Пример запроса агенту: «Найди заметку о настройке проекта demo через MemoRivet и укажи её источник».
 
 ## Локальные модели: Bionic, LM Studio, Ollama и Unsloth
 
