@@ -349,6 +349,10 @@ def main():
 
 
 if __name__=="__main__":
+    # Windows redirected streams can otherwise use an ANSI code page and fail
+    # even just printing a Cyrillic source path. Keep the wire/console UTF-8.
+    sys.stdout.reconfigure(encoding="utf-8",errors="backslashreplace")
+    sys.stderr.reconfigure(encoding="utf-8",errors="backslashreplace")
     try:
         raise SystemExit(main())
     except (ValueError, OSError, EOFError, RuntimeError) as e:

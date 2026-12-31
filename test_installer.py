@@ -124,6 +124,16 @@ class SetupTests(unittest.TestCase):
         result=self.run_setup("--source",p,"--db",self.db,"--no-install","--apply",exe=True)
         self.assertEqual(result.returncode,0,(result.stdout,result.stderr))
         self.assertEqual(sum(len(x[2]) for x in self.rows()),12000)
+    def test_ansi_redirected_console(self):
+        p=self.src/"тест.md"
+        p.write_text("demo",encoding="utf-8")
+        env=dict(os.environ,PYTHONIOENCODING="cp1252")
+        result=subprocess.run([sys.executable,str(ROOT/"installer.py"),"--source",str(p),
+                               "--db",str(self.db),"--no-install","--apply"],
+                              env=env,capture_output=True,timeout=30)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn("тест".encode("utf-8"),result.stdout)
+        self.assertEqual([r[2] for r in self.rows()],["demo"])
     def test_default_discovery(self):
         home=self.root/"synthetic-home"
         for root in [home/"MemoRivet-import",home/".codex"/"memories",home/".claude"/"projects"/"demo"/"memory"]:
