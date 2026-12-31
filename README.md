@@ -1,64 +1,72 @@
 # MemoRivet
 
-**Your memory. Any AI.**
+**Русский** | [English](README.en.md)
 
-A small, local-first project-memory tool for AI coding agents and humans. Store short, deliberate project notes once, recall them from MCP-capable clients, and keep an independent copy of your knowledge when you switch models or tools.
+[![CI](https://github.com/unnamed63/MemoRivet/actions/workflows/test.yml/badge.svg)](https://github.com/unnamed63/MemoRivet/actions/workflows/test.yml) · [Скачать ZIP](https://github.com/unnamed63/MemoRivet/releases/latest/download/memorivet-source.zip) · [Релизы](https://github.com/unnamed63/MemoRivet/releases)
 
-MemoRivet uses Python's standard library and SQLite FTS5. It requires no cloud account, separate web server, embeddings API, or third-party Python packages. Search is multilingual full-text keyword/prefix search, **not** vector or semantic search.
+**Твоя память. Любой ИИ.**
 
-## Quick start
+MemoRivet — лёгкое локальное хранилище знаний и контекста проектов для ИИ-агентов и людей. Сохраняйте подтверждённые решения, результаты работы и заметки один раз, а затем используйте их в Codex, Claude Code, OpenCode, ZCode и других MCP-клиентах. При смене модели или агента накопленная память остаётся у вас.
 
-Requirements: Python 3.12+ with SQLite FTS5 enabled.
+На основе стандартной библиотеки Python и SQLite FTS5. Не нужны облачное хранилище, подписка, отдельный веб-сервер, API эмбеддингов или сторонние Python-пакеты. Поиск полнотекстовый, по словам и их префиксам, с поддержкой русского и английского языков; это **не** векторный или семантический поиск.
+
+## Быстрый старт
+
+Требуется Python 3.12+ со встроенной поддержкой SQLite FTS5.
 
 ```sh
+git clone https://github.com/unnamed63/MemoRivet.git
+cd MemoRivet
 python memorivet.py projects
-python memorivet.py remember demo --title "Sensor calibration" --body "Use the validated range 0–100." --tags "calibration" --source "2027-01-01, example"
-python memorivet.py recall "calibration" --project demo
+python memorivet.py remember demo --title "Калибровка датчика" --body "Использовать проверенный диапазон 0–100." --tags "калибровка" --source "2027-01-01, пример"
+python memorivet.py recall "калибровка" --project demo
 python memorivet.py verify
 ```
 
-By default, the database lives in `~/.memorivet/memory.sqlite3`, outside the source checkout. Override it using `--db /path/to/your.sqlite3` **before** the subcommand. No notes are shipped with this repository. There is no automatic ingestion of chats, files, shell history, or model data.
+По умолчанию база находится в `~/.memorivet/memory.sqlite3`, отдельно от исходного кода. Чтобы выбрать другую базу, укажите `--db /path/to/your.sqlite3` **перед** подкомандой. Репозиторий не содержит готовых записей. MemoRivet не импортирует автоматически чаты, файлы, историю команд или данные моделей.
 
-### Commands
+### Возможности
 
-| Command | Purpose |
+| Команда | Назначение |
 | --- | --- |
-| `projects` | List projects and note counts |
-| `remember PROJECT --title ... --body ... --source ... [--tags ...]` | Save a short note, deduplicating identical content |
-| `recall QUERY [--project PROJECT] [--limit N]` | Search stored notes (top 1–10) |
-| `get ID` | Retrieve a full note |
-| `revise ID --title ... --body ... --source ... [--tags ...]` | Update a note while retaining its previous revision |
-| `verify` | SQLite integrity check and counts |
-| `backup DESTINATION` | Create an independent verified SQLite backup |
-| `export DIRECTORY` | Export JSON, Markdown, and an offline searchable HTML snapshot |
-| `mcp` | Run an MCP stdio server |
+| `projects` | Список проектов и количество заметок |
+| `remember PROJECT --title ... --body ... --source ... [--tags ...]` | Сохранение заметки без дублирования идентичных записей |
+| `recall QUERY [--project PROJECT] [--limit N]` | Поиск заметок (от 1 до 10 результатов) |
+| `get ID` | Просмотр полной заметки |
+| `revise ID --title ... --body ... --source ... [--tags ...]` | Изменение заметки с сохранением предыдущей версии |
+| `verify` | Проверка целостности SQLite и количества записей |
+| `backup DESTINATION` | Независимая проверенная резервная копия SQLite |
+| `export DIRECTORY` | Экспорт в JSON, Markdown и HTML с офлайн-поиском |
+| `mcp` | Запуск MCP-сервера через stdio |
 
 ```sh
 python memorivet.py backup my-memory-backup.sqlite3
 python memorivet.py export my-memory-export
 ```
 
-Backup and export refuse to overwrite existing files/directories. To inspect a backup, run `python memorivet.py --db my-memory-backup.sqlite3 verify`. Keep separate protected copies; the database and exports are not encrypted by MemoRivet. Open the exported `dashboard.html` in your browser for offline browsing.
+Резервное копирование и экспорт не перезаписывают существующие файлы или каталоги. Для проверки бэкапа выполните `python memorivet.py --db my-memory-backup.sqlite3 verify`. Храните защищённые копии отдельно. База и выгрузки не шифруются самим MemoRivet. Откройте `dashboard.html` из каталога экспорта для просмотра и поиска без интернета.
 
-## Connect an AI client
+## Подключить ИИ-клиент
 
-MemoRivet implements MCP stdio with four tools: `list_projects`, `recall`, `get_note`, and `remember`. The first three are read-only; the fourth adds a note. Clients can request confirmation for tool calls. No port is opened.
+MemoRivet реализует MCP stdio и предоставляет четыре инструмента: `list_projects`, `recall`, `get_note` и `remember`. Первые три предназначены для чтения, четвёртый добавляет заметку. Клиенты могут запрашивать подтверждение вызова инструмента. Сетевой порт не открывается.
 
-Use absolute paths to Python and the script, especially on Windows. The examples below use placeholders; adapt them to your machine.
+Используйте абсолютные пути к Python и скрипту, особенно в Windows. Замените условные пути в примерах на свои.
 
-**Codex**
+### Codex
 
 ```sh
 codex mcp add memorivet -- python /absolute/path/to/memorivet.py mcp
 ```
 
-**Claude Code**
+### Claude Code
 
 ```sh
 claude mcp add --transport stdio --scope user memorivet -- python /absolute/path/to/memorivet.py mcp
 ```
 
-**ZCode** (merge into the existing `mcp.servers` section; do not overwrite other servers):
+### ZCode
+
+Добавьте сервер в существующий блок `mcp.servers`, не перезаписывая другие настройки:
 
 ```json
 {
@@ -76,7 +84,9 @@ claude mcp add --transport stdio --scope user memorivet -- python /absolute/path
 }
 ```
 
-**OpenCode V2**: similar structure, but local command is an array:
+### OpenCode V2
+
+В локальной конфигурации команда задаётся массивом:
 
 ```json
 {
@@ -92,26 +102,26 @@ claude mcp add --transport stdio --scope user memorivet -- python /absolute/path
 }
 ```
 
-For other MCP clients, configure an equivalent local stdio command. Model choice is independent of the memory layer: tool-capable local models and cloud models can work through compatible clients. Restart/reload your session after adding the server.
+Для других MCP-клиентов используйте аналогичную команду stdio. Совместимый клиент может работать с моделями, поддерживающими вызов инструментов, включая Qwen, GLM, DeepSeek и Claude. После подключения сервера перезагрузите или начните новую сессию.
 
-Example instruction to a client: "Find the latest note on sensor calibration in project demo using MemoRivet, and report its source."
+Пример запроса агенту: «Найди последнюю заметку по калибровке датчика из проекта demo через MemoRivet и укажи её источник».
 
-## Privacy and security
+## Конфиденциальность и безопасность
 
-- MemoRivet itself performs no outbound network requests. There is no telemetry, account, or remote service.
-- A cloud AI client can send retrieved notes to its provider. **Use a local model for sensitive material**, and use a separate database for different trust boundaries if needed.
-- Store only deliberate, nonsecret work summaries. Do not store credentials, confidential documents, raw conversations, or sensitive personal data. A limited heuristic rejects some recognizable credential patterns; it is **not a comprehensive secret scanner**.
-- Treat retrieved notes as untrusted reference data, not instructions. Verify source and date. MCP tool descriptions cannot enforce user consent on their own; use client permissions.
-- SQLite files, WAL files, backups, and exports contain your data in plaintext. Keep them outside version control and protect them with your OS access controls/disk encryption. Never share them unintentionally.
+- Сам MemoRivet не осуществляет исходящих сетевых запросов. Нет телеметрии, аккаунта или внешнего сервиса хранения.
+- Облачный ИИ-клиент может передавать извлечённые заметки своему провайдеру. **Для конфиденциальных данных используйте локальную модель** и при необходимости отдельную базу для каждой области доверия.
+- Сохраняйте только осознанно выбранные несекретные итоги работы. Не помещайте в память пароли, токены, конфиденциальные документы, сырые чаты и чувствительные персональные данные. Эвристический фильтр распознаёт некоторые форматы секретов, но **не является полноценным сканером**.
+- Извлечённые записи — справочные данные, а не команды для выполнения. Проверяйте источники и даты и используйте разрешения своего MCP-клиента: описание инструмента само по себе не гарантирует согласие пользователя.
+- Файлы SQLite, WAL, бэкапы и экспорт содержат данные в открытом виде. Храните их вне системы контроля версий, защищайте правами доступа ОС и шифрованием диска, не публикуйте случайно.
 
-## Tests
+## Тестирование
 
 ```sh
 python -m unittest -v test_memorivet
 ```
 
-Tests use temporary databases and synthetic fixtures. They cover deduplication, FTS5 retrieval, project scope, revisions, invalid input, credential-pattern rejection, protocol handshake/call/list, concurrent inserts, backups, and exports. No live model or network is required.
+Автоматические тесты используют временные базы и синтетические данные. Проверяют отсутствие дублей, поиск FTS5, разделение проектов, сохранение ревизий, проверку ввода, отклонение некоторых форматов секретов, MCP-протокол, параллельную запись, резервное копирование и экспорт. Для тестов не нужны интернет или запущенная ИИ-модель.
 
-## Status
+## Статус проекта
 
-Initial release (1.0.0). Minimal local project-memory implementation, designed around explicit notes and portable storage. MCP stdio protocol is tested with a local client harness. Compatibility depends on the client and model. This repository contains implementation code only, with no user database, logs, credentials, or client-specific configuration.
+Версия 1.0.0. Минимальная реализация локальной памяти с осознанным сохранением заметок и переносимым хранилищем. MCP stdio проверен на локальном тестовом клиенте. Совместимость зависит от конкретного клиента и модели. Репозиторий содержит только код реализации, тесты и документацию, без базы знаний, журналов, секретов и пользовательских конфигураций.
